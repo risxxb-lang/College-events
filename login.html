@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Access | SFS EVENTS</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem;">
+
+    <div style="background: white; border: 1px solid var(--border-color); width: 100%; max-width: 440px; border-radius: 16px; padding: 2.25rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);">
+        
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="width: 50px; height: 50px; background: #e0e7ff; color: #4f46e5; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h2 id="formTitle" style="font-size: 1.4rem; font-weight: 800; color: #0f172a;">Register Account</h2>
+            <p id="formSubtitle" style="font-size: 0.85rem; color: #64748b; margin-top: 0.25rem;">Create a new account to access SFS Events.</p>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div style="display: flex; background: #f1f5f9; padding: 4px; border-radius: 10px; margin-bottom: 1.5rem;">
+            <button type="button" id="tabRegister" onclick="switchMode('REGISTER')" style="flex: 1; padding: 0.6rem; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; background: white; color: #4f46e5; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <i class="fa-solid fa-user-plus"></i> Register
+            </button>
+            <button type="button" id="tabLogin" onclick="switchMode('LOGIN')" style="flex: 1; padding: 0.6rem; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; background: transparent; color: #64748b;">
+                <i class="fa-solid fa-right-to-bracket"></i> Login
+            </button>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)">
+            <div class="form-group">
+                <label>Select Role</label>
+                <select id="authRole" onchange="handleRoleChange()" style="font-weight: 700; width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #cbd5e1;">
+                    <option value="STUDENT">Student Portal</option>
+                    <option value="FACULTY">Faculty / Admin Portal</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="nameWrapper">
+                <label>Full Name</label>
+                <input type="text" id="authName" placeholder="e.g. Rishab Sharma" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #cbd5e1;">
+            </div>
+
+            <div class="form-group">
+                <label id="labelId">Application / ID Number</label>
+                <input type="text" id="authId" required placeholder="e.g. SFSUG20260033" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #cbd5e1;">
+            </div>
+
+            <!-- Secret Faculty Key (Hidden for students) -->
+            <div class="form-group" id="facultyKeyWrapper" style="display: none; background: #fffbeb; padding: 1rem; border-radius: 10px; border: 1px solid #fde68a;">
+                <label style="color: #b45309; font-weight: 800;"><i class="fa-solid fa-key"></i> Secret Faculty Passkey</label>
+                <input type="password" id="facultySecretKey" placeholder="Enter Secret Passkey" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #fcd34d; margin-top: 0.25rem; background: white;">
+                <p style="font-size: 0.75rem; color: #d97706; margin-top: 0.35rem;">* Required for Faculty access.</p>
+            </div>
+
+            <button type="submit" id="btnSubmit" class="btn-action btn-primary" style="margin-top: 0.5rem; width: 100%; padding: 0.85rem; font-size: 1rem;">
+                Complete Registration <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const FACULTY_PASSKEY = "SFSFAC2026";
+        let currentAuthMode = "REGISTER";
+
+        function switchMode(mode) {
+            currentAuthMode = mode;
+            const tabReg = document.getElementById("tabRegister");
+            const tabLog = document.getElementById("tabLogin");
+            const nameWrap = document.getElementById("nameWrapper");
+            const btnSubmit = document.getElementById("btnSubmit");
+            const title = document.getElementById("formTitle");
+            const subtitle = document.getElementById("formSubtitle");
+
+            if (mode === "REGISTER") {
+                tabReg.style.background = "white";
+                tabReg.style.color = "#4f46e5";
+                tabReg.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
+
+                tabLog.style.background = "transparent";
+                tabLog.style.color = "#64748b";
+                tabLog.style.boxShadow = "none";
+
+                nameWrap.style.display = "block";
+                document.getElementById("authName").required = true;
+
+                title.innerText = "Register Account";
+                subtitle.innerText = "Create a new account to access SFS Events.";
+                btnSubmit.innerHTML = 'Complete Registration <i class="fa-solid fa-arrow-right"></i>';
+            } else {
+                tabLog.style.background = "white";
+                tabLog.style.color = "#4f46e5";
+                tabLog.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
+
+                tabReg.style.background = "transparent";
+                tabReg.style.color = "#64748b";
+                tabReg.style.boxShadow = "none";
+
+                nameWrap.style.display = "none";
+                document.getElementById("authName").required = false;
+
+                title.innerText = "Welcome Back";
+                subtitle.innerText = "Log in to your SFS account.";
+                btnSubmit.innerHTML = 'Sign In <i class="fa-solid fa-right-to-bracket"></i>';
+            }
+
+            handleRoleChange();
+        }
+
+        function handleRoleChange() {
+            const role = document.getElementById("authRole").value;
+            const keyWrapper = document.getElementById("facultyKeyWrapper");
+            const labelId = document.getElementById("labelId");
+
+            if (role === "FACULTY") {
+                keyWrapper.style.display = "block";
+                labelId.innerText = "Faculty Employee ID";
+                document.getElementById("authId").placeholder = "e.g. FAC-2026-101";
+            } else {
+                keyWrapper.style.display = "none";
+                labelId.innerText = "Application / ID Number";
+                document.getElementById("authId").placeholder = "e.g. SFSUG20260033";
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+
+            const role = document.getElementById("authRole").value;
+            const nameInput = document.getElementById("authName").value.trim();
+            const idNo = document.getElementById("authId").value.trim();
+            const facultyKey = document.getElementById("facultySecretKey").value.trim();
+
+            if (role === "FACULTY" && facultyKey !== FACULTY_PASSKEY) {
+                alert("⛔ Access Denied! Invalid Faculty Passkey.");
+                return;
+            }
+
+            let usersDb = JSON.parse(localStorage.getItem("sfs_users") || "[]");
+
+            if (currentAuthMode === "REGISTER") {
+                const exists = usersDb.find(u => u.rollNo.toLowerCase() === idNo.toLowerCase());
+                if (exists) {
+                    alert("Account already exists with this ID! Switch to Login tab.");
+                    switchMode("LOGIN");
+                    return;
+                }
+
+                const newUser = { name: nameInput, rollNo: idNo, role: role };
+                usersDb.push(newUser);
+                localStorage.setItem("sfs_users", JSON.stringify(usersDb));
+
+                localStorage.setItem("sfs_session", JSON.stringify({ role: role, user: newUser }));
+                showToast("Account registered successfully!");
+
+            } else {
+                const existingUser = usersDb.find(u => u.rollNo.toLowerCase() === idNo.toLowerCase() && u.role === role);
+                
+                let sessionUser = existingUser || { name: role === "FACULTY" ? "Faculty Member" : "Student", rollNo: idNo, role: role };
+                
+                if (!existingUser) {
+                    usersDb.push(sessionUser);
+                    localStorage.setItem("sfs_users", JSON.stringify(usersDb));
+                }
+
+                localStorage.setItem("sfs_session", JSON.stringify({ role: role, user: sessionUser }));
+                showToast("Logged in successfully!");
+            }
+
+            setTimeout(() => {
+                if (role === "FACULTY") {
+                    window.location.href = "faculty.html";
+                } else {
+                    window.location.href = "index.html";
+                }
+            }, 600);
+        }
+    </script>
+</body>
+</html>

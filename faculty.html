@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Control Center | SFS EVENTS</title>
+    
+    <!-- FAVICON LINK -->
+    <link rel="icon" type="image/png" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/svgs/solid/graduation-cap.svg">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background: #f8fafc;">
+
+    <!-- NAVBAR -->
+    <nav class="navbar" style="background: #0f172a; color: white;">
+        <a href="index.html" class="brand" style="color: white; text-decoration: none;">
+            <div class="brand-icon" style="background: #4f46e5; color: white;"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div>
+                SFS EVENTS
+                <span class="brand-subtitle" style="color: #94a3b8;">FACULTY & MANAGEMENT PORTAL</span>
+            </div>
+        </a>
+
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <a href="faculty.html" class="nav-pill" style="background: #4f46e5; color: white; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.85rem;"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="scanner.html" class="nav-pill" style="background: #1e293b; color: #cbd5e1; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.85rem;"><i class="fa-solid fa-qrcode"></i> Gate Scanner Panel</a>
+        </div>
+
+        <div id="navUserDisplay">
+            <!-- Dynamically populated -->
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main style="max-width: 1200px; margin: 2rem auto; padding: 0 1rem;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-bottom: 0.25rem;">Faculty Control Center</h1>
+                <p style="color: #64748b; font-size: 0.9rem;">Manage events, monitor live student registrations, export data, and track non-registrants.</p>
+            </div>
+            
+            <!-- EXPORT DATA BUTTON WITH ID -->
+            <button id="exportBtn" style="background: #10b981; color: white; border: none; padding: 0.75rem 1.25rem; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 6px -1px rgba(16,185,129,0.2);">
+                <i class="fa-solid fa-file-excel"></i> Export All Registrations (CSV)
+            </button>
+        </div>
+
+        <!-- STATS OVERVIEW CARDS -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <div style="background: white; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Active Events</p>
+                    <h3 id="statActiveEvents" style="font-size: 2rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem;">0</h3>
+                </div>
+                <div style="background: #e0e7ff; color: #4f46e5; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;"><i class="fa-solid fa-calendar-days"></i></div>
+            </div>
+
+            <div style="background: white; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Total Registrations</p>
+                    <h3 id="statTotalRegs" style="font-size: 2rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem;">0</h3>
+                </div>
+                <div style="background: #dcfce7; color: #16a34a; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;"><i class="fa-solid fa-users"></i></div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+            
+            <!-- REGISTRATIONS & NON-REGISTRANTS BREAKDOWN -->
+            <div style="background: white; border-radius: 16px; border: 1px solid #e2e8f0; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a;"><i class="fa-solid fa-list-check" style="color: #4f46e5;"></i> Student Participation & Audit Tracker</h3>
+                    
+                    <select id="eventAuditSelect" onchange="renderEventAudit()" style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 0.85rem;">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                    
+                    <!-- Registered Students List -->
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem;">
+                        <h4 style="font-size: 0.95rem; font-weight: 800; color: #16a34a; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-circle-check"></i> Registered Students (<span id="countRegistered">0</span>)
+                        </h4>
+                        <div id="registeredStudentsList" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
+                            <!-- Inserted via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Non-Registered Students List -->
+                    <div style="background: #fff5f5; border: 1px solid #fecaca; border-radius: 12px; padding: 1rem;">
+                        <h4 style="font-size: 0.95rem; font-weight: 800; color: #dc2626; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Yet to Register / Defaulters (<span id="countDefaulters">0</span>)
+                        </h4>
+                        <div id="defaultersStudentsList" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
+                            <!-- Inserted via JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!checkFacultyAccess()) return;
+            setupFacultyDashboard();
+        });
+
+        function setupFacultyDashboard() {
+            const events = getEvents();
+            const regs = getRegistrations();
+
+            document.getElementById("statActiveEvents").innerText = events.length;
+            document.getElementById("statTotalRegs").innerText = regs.length;
+
+            const select = document.getElementById("eventAuditSelect");
+            select.innerHTML = "";
+
+            events.forEach(evt => {
+                const opt = document.createElement("option");
+                opt.value = evt.id;
+                opt.innerText = evt.title;
+                select.appendChild(opt);
+            });
+
+            renderEventAudit();
+        }
+
+        // Mock roster of enrolled college students for audit tracking comparison
+        const MOCK_CAMPUS_ROSTER = [
+            { name: "Rishab Sharma", rollNo: "SFSUG20260033" },
+            { name: "Ananya Patel", rollNo: "SFSUG20260034" },
+            { name: "Rahul Verma", rollNo: "SFSUG20260035" },
+            { name: "Sneha Iyer", rollNo: "SFSUG20260036" },
+            { name: "Karan Malhotra", rollNo: "SFSUG20260037" },
+            { name: "Priya Nair", rollNo: "SFSUG20260038" },
+            { name: "Aditya Rao", rollNo: "SFSUG20260039" },
+            { name: "Neha Gupta", rollNo: "SFSUG20260040" },
+            { name: "Vikram Singh", rollNo: "SFSUG20260041" },
+            { name: "Meera Menon", rollNo: "SFSUG20260042" }
+        ];
+
+        function renderEventAudit() {
+            const eventId = document.getElementById("eventAuditSelect").value;
+            if (!eventId) return;
+
+            const regs = getRegistrations().filter(r => r.eventId === eventId);
+            const registeredRolls = regs.map(r => r.rollNo.toLowerCase());
+
+            const regListContainer = document.getElementById("registeredStudentsList");
+            const defListContainer = document.getElementById("defaultersStudentsList");
+
+            regListContainer.innerHTML = "";
+            defListContainer.innerHTML = "";
+
+            document.getElementById("countRegistered").innerText = regs.length;
+
+            if (regs.length === 0) {
+                regListContainer.innerHTML = `<p style="font-size: 0.8rem; color: #64748b; text-align: center; padding: 1rem;">No student registrations yet.</p>`;
+            } else {
+                regs.forEach(r => {
+                    const item = document.createElement("div");
+                    item.style = "background: white; padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;";
+                    item.innerHTML = `<div><strong>${r.studentName}</strong> (${r.rollNo})</div> <span style="color: #4f46e5; font-weight: 700;">${r.subActivity || 'General'}</span>`;
+                    regListContainer.appendChild(item);
+                });
+            }
+
+            // Calculate Defaulters (Who hasn't registered)
+            const defaulters = MOCK_CAMPUS_ROSTER.filter(student => !registeredRolls.includes(student.rollNo.toLowerCase()));
+            document.getElementById("countDefaulters").innerText = defaulters.length;
+
+            if (defaulters.length === 0) {
+                defListContainer.innerHTML = `<p style="font-size: 0.8rem; color: #16a34a; text-align: center; padding: 1rem;">All students have registered!</p>`;
+            } else {
+                defaulters.forEach(s => {
+                    const item = document.createElement("div");
+                    item.style = "background: white; padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid #fca5a5; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;";
+                    item.innerHTML = `<div><strong>${s.name}</strong> (${s.rollNo})</div> <span style="color: #dc2626; font-weight: 700;">Pending</span>`;
+                    defListContainer.appendChild(item);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
